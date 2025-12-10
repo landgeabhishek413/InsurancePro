@@ -9,7 +9,6 @@ import com.vaadin.flow.component.grid.Grid;
 import com.vaadin.flow.component.html.H1;
 import com.vaadin.flow.component.orderedlayout.VerticalLayout;
 import com.vaadin.flow.router.Route;
-import com.vaadin.flow.router.RouterLink;
 import org.springframework.security.core.context.SecurityContextHolder;
 
 @Route("customer/dashboard")
@@ -39,7 +38,7 @@ public class CustomerDashboardView extends VerticalLayout {
         
         // Load current user's policies
         String username = SecurityContextHolder.getContext().getAuthentication().getName();
-        policyGrid.setItems(policyService.findByCustomerUsername(username));
+        policyGrid.setItems(policyService.getPoliciesByEmail(username));
         
         add(policyGrid);
         
@@ -59,7 +58,7 @@ public class CustomerDashboardView extends VerticalLayout {
         claimsGrid.addColumn(claim -> claim.getPolicy().getPolicyNumber()).setHeader("Policy #");
         
         // Load current user's claims
-        claimsGrid.setItems(claimService.findByCustomerUsername(username));
+        claimsGrid.setItems(claimService.getClaimsByEmail(username));
         
         add(claimsGrid);
         

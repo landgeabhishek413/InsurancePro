@@ -12,6 +12,7 @@ import java.util.Optional;
 public interface ClaimRepository extends JpaRepository<Claim, Long> {
     List<Claim> findByPolicy(Policy policy);
     List<Claim> findByPolicyId(Long policyId);
+    List<Claim> findByPolicyIn(List<Policy> policies);
     List<Claim> findByStatus(String status);
     Optional<Claim> findByClaimNumber(String claimNumber);
 }

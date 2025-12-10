@@ -2,9 +2,11 @@ package com.example.miniproject.service;
 
 import com.example.miniproject.entity.Claim;
 import com.example.miniproject.entity.Policy;
+import com.example.miniproject.entity.Customer;
 import com.example.miniproject.exception.ResourceNotFoundException;
 import com.example.miniproject.repository.ClaimRepository;
 import com.example.miniproject.repository.PolicyRepository;
+import com.example.miniproject.repository.CustomerRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -19,11 +21,13 @@ public class ClaimService {
 
     private final ClaimRepository claimRepository;
     private final PolicyRepository policyRepository;
+    private final CustomerRepository customerRepository;
 
     @Autowired
-    public ClaimService(ClaimRepository claimRepository, PolicyRepository policyRepository) {
+    public ClaimService(ClaimRepository claimRepository, PolicyRepository policyRepository, CustomerRepository customerRepository) {
         this.claimRepository = claimRepository;
         this.policyRepository = policyRepository;
+        this.customerRepository = customerRepository;
     }
 
     public List<Claim> getAllClaims() {
@@ -45,6 +49,17 @@ public class ClaimService {
             throw new ResourceNotFoundException("Policy not found with id: " + policyId);
         }
         return claimRepository.findByPolicyId(policyId);
+    }
+
+    public List<Claim> getClaimsByEmail(String email) {
+        Customer customer = customerRepository.findByEmail(email)
+                .orElseThrow(() -> new ResourceNotFoundException("Customer not found with email: " + email));
+        
+        // Get all policies for this customer
+        List<Policy> customerPolicies = policyRepository.findByCustomerId(customer.getId());
+        
+        // Get all claims for these policies
+        return claimRepository.findByPolicyIn(customerPolicies);
     }
 
     public Claim createClaim(Claim claim, Long policyId) {

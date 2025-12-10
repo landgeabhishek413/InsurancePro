@@ -47,6 +47,12 @@ public class PolicyService {
         return policyRepository.findByCustomerId(customerId);
     }
 
+    public List<Policy> getPoliciesByEmail(String email) {
+        Customer customer = customerRepository.findByEmail(email)
+                .orElseThrow(() -> new ResourceNotFoundException("Customer not found with email: " + email));
+        return policyRepository.findByCustomerId(customer.getId());
+    }
+
     public Policy createPolicy(Policy policy, Long customerId) {
         Customer customer = customerRepository.findById(customerId)
                 .orElseThrow(() -> new ResourceNotFoundException("Customer not found with id: " + customerId));
